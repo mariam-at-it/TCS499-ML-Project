@@ -7,6 +7,11 @@ on:
       resume_run_id:
         description: "Run id whose state artifacts to resume from (optional)"
         required: false
+permissions:
+  contents: write
+  actions: read
+env:
+  RESUME_RUN_ID: ${{ github.event.inputs.resume_run_id || '46038506559' }}
 jobs:
   train:
     runs-on: ubuntu-latest
@@ -31,12 +36,12 @@ jobs:
       - name: Unpack dataset
         run: mkdir -p data/artifacts/datasets/fixture-20260407152824 && tar xzf data/artifacts/fixture-20260407152824.tgz -C data/artifacts/datasets/fixture-20260407152824
       - name: Fetch previous state
-        if: ${{ github.event.inputs.resume_run_id != '' }}
+        if: ${{ env.RESUME_RUN_ID != '' }}
         uses: actions/download-artifact@v4
         with:
           name: ${{ matrix.name }}
           path: out
-          run-id: ${{ github.event.inputs.resume_run_id }}
+          run-id: ${{ env.RESUME_RUN_ID }}
           github-token: ${{ github.token }}
       - name: Train
         env:
@@ -52,3 +57,12 @@ jobs:
           name: ${{ matrix.name }}
           path: out/
           overwrite: true
+      - name: Commit results to the branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mkdir -p results && cp out/*.json results/
+          git add results
+          git commit -m "Add ${{ matrix.name }} results [skip ci]" || exit 0
+          for i in 1 2 3 4 5; do git pull --rebase origin ablation-runs && git push origin HEAD:ablation-runs && break; sleep $((i*5)); done
