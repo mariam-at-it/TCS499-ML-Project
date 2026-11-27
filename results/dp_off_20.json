@@ -1,0 +1,32 @@
+{
+ "args": {
+  "root": "/home/runner/work/TCS499-ML-Project/TCS499-ML-Project",
+  "mode": "fl",
+  "dp": "off",
+  "rounds": 20,
+  "checkpoints": "5,10,15,20",
+  "seed": 0,
+  "z": 1.1,
+  "out": "out/dp_off_20.json",
+  "state": "out/dp_off_20.state.npz"
+ },
+ "config": {
+  "client_sampling_rate": 1.0,
+  "local_epochs": 2,
+  "batch_size": 64,
+  "learning_rate": 0.001,
+  "secure_aggregation_enabled": true,
+  "secure_aggregation_degree": 2,
+  "secure_aggregation_mask_scale": 4.0,
+  "dp_enabled": false,
+  "noise_multiplier": 1.1,
+  "clipping_norm": 1.0
+ },
+ "clients": 96,
+ "train_windows": 575808,
+ "val_windows": 123360,
+ "test_windows": 123456,
+ "prep_s": 6.9590795040130615,
+ "rounds": [],
+ "checkpoints": {}
+}
