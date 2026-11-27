@@ -22,8 +22,6 @@ jobs:
         include:
           - name: dp_off_20
             args: --dp off --rounds 20
-          - name: dp_on_z2.2_20
-            args: --dp on --z 2.2002 --rounds 20
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6

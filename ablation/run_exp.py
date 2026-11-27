@@ -73,3 +73,4 @@ for r in range(start, a.rounds + 1):
         out["checkpoints"][r] = {"test": P._evaluate_test(best, parts, 64), "best_val_mae": best_mae,
                                  "epsilon": compute_privacy_budget(noise_multiplier=z, sample_rate=1.0, rounds=r)["epsilon"] if dp else None}
     dump(); save_state(); print(r, vm, round(time.time() - t), 's', flush=True)
+dump()
