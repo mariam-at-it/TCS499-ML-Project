@@ -1,0 +1,54 @@
+name: FL ablation (20 rounds)
+on:
+  push:
+    branches: [ablation-runs]
+  workflow_dispatch:
+    inputs:
+      resume_run_id:
+        description: "Run id whose state artifacts to resume from (optional)"
+        required: false
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: dp_off_20
+            args: --dp off --rounds 20
+          - name: dp_on_z2.2_20
+            args: --dp on --z 2.2002 --rounds 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install trainer dependencies (CPU torch)
+        working-directory: trainer
+        run: |
+          uv venv --python 3.13
+          uv pip install --index-url https://download.pytorch.org/whl/cpu torch
+          uv pip install numpy pandas scikit-learn holidays opacus httpx pydantic-settings sqlalchemy
+      - name: Unpack dataset
+        run: mkdir -p data/artifacts/datasets/fixture-20260407152824 && tar xzf data/artifacts/fixture-20260407152824.tgz -C data/artifacts/datasets/fixture-20260407152824
+      - name: Fetch previous state
+        if: ${{ github.event.inputs.resume_run_id != '' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: out
+          run-id: ${{ github.event.inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+      - name: Train
+        env:
+          TRAINER_TORCH_THREADS: "4"
+          OMP_NUM_THREADS: "4"
+        run: |
+          mkdir -p out
+          trainer/.venv/bin/python -I ablation/run_exp.py --root "$PWD" ${{ matrix.args }} --out out/${{ matrix.name }}.json --state out/${{ matrix.name }}.state.npz
+      - name: Upload results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.name }}
+          path: out/
+          overwrite: true
